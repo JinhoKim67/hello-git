@@ -200,9 +200,79 @@ code .
 
 &nbsp;&nbsp;&nbsp;&nbsp;**3)** Pull 결과 확인
 
-## github packages에서 Container Registy 작업 방법
-cd ./docker/mysql
-<!--아래 실행 폴더에서 Dockerfile 만들기,  포함 내용 'FROM mysql:9.5.0' -->
-docker build -t ghcr.io/hello-git/hello:mysql-9.5.0 .
-docker push ghcr.io/hello-git/hello:mysql-9.5.0
-docker run -d ghcr.io/hello-git/hello:mysql-9.5.0
+<br>
+
+---
+
+<br>
+
+## 8. github packages에서 Container Registy 작업
+
+1. Git Token(classic) 생성 [있으면 안해도 됨.]
+
+2. 폴더 생성
+```bash
+mkdir mysql
+```
+
+3. 디렉터리 이동
+``` bash
+cd mysql
+```
+
+4. `Dockerfile` 생성
+``` dockerfile
+FROM mysql:9.5.0
+```
+
+5. `ghcr.io(GitHub Container Registry)` 로그인
+``` bash
+docker login ghcr.io
+# UserName : GitHub UserName 입력
+# Password : 토큰값 입력
+
+# login 후 permission denied나오면 아래로 재시도
+$env:GHCR_TOKEN="새로 만든 토큰값"
+echo $env:GHCR_TOKEN | docker login ghcr.io -u jinhokim67 --password-stdin
+
+```
+
+6. Dockerfile 기반으로 이미지 생성
+``` bash
+# docker build -t ghcr.io/${NameSpace}/{이미지 이름}:{이미지 태그}
+docker build -t ghcr.io/jinhokim67/hello:mysql-9.5.0 .
+```
+7. 이미지 업로드
+```bash
+# docker push ghcr.io/${NameSpace}/{이미지 이름}:{이미지 태그}
+docker push ghcr.io/jinhokim67/hello:mysql-9.5.0
+```
+
+8. 이미지 실행
+```bash
+# docker run ghcr.io/${NameSpace}/{이미지 이름}:{이미지 태그}
+docker run -d ghcr.io/jinhokim67/hello:mysql-9.5.0
+
+# DBeaver로 작업을 위한 docker run 명령
+# DBeaver연결 시, mysql95라는 container에 데이터저장함
+# 결과적으로는 github의 ghcr.io/jinhokim67/hello에 Container가 연결되는 구조임
+docker volume create mysql_data
+docker run -d --name mysql95 ^
+  -e MYSQL_ROOT_PASSWORD=pass ^
+  -e MYSQL_DATABASE=testdb ^
+  -p 3306:3306 ^
+  -v mysql_data:/var/lib/mysql ^
+  ghcr.io/jinhokim67/hello:mysql-9.5.0
+
+```
+
+9. 이미지 가져오기
+```bash
+# docker pull ghcr.io/${NameSpace}/{이미지 이름}:{이미지 태그}
+docker pull ghcr.io/jinhokim67/hello:mysql-9.5.0
+```
+
+10. `ghcr.io(GitHub Container Registry)` 로그아웃
+```bash
+docker logout ghcr.io
+```
